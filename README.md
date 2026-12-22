@@ -10,25 +10,34 @@ cluster plus a handful of Go services that build, trade, investigate, remember a
 
 | Repo | What it is | Stack |
 |---|---|---|
-| [**Homelab**](https://github.com/Blacklotus89898/Homelab) | The umbrella repo. Everything that runs is declared here: ArgoCD app-of-apps, Istio ambient + Gateway API front door, VictoriaMetrics/Grafana, sealed secrets, Backstage, 11 ADRs and a bare-metal rebuild guide | k3s, ArgoCD, Istio, Helm, Kustomize |
+| [**Homelab**](https://github.com/Blacklotus89898/Homelab) | The umbrella repo. Everything that runs is declared here: ArgoCD app-of-apps, Istio ambient + Gateway API front door, VictoriaMetrics/Grafana, sealed secrets, Backstage, [architecture decisions](https://github.com/Blacklotus89898/Homelab/tree/main/docs/adr) and a bare-metal rebuild guide | k3s, ArgoCD, Istio, Helm, Kustomize |
 | [**Petal**](https://github.com/Blacklotus89898/Petal) 🌸 | Pipeline orchestrator. Schedules, deduplicates and records repo-native YAML pipelines that run as plain Docker containers | Go, SQLite, React |
 | [**Tulip**](https://github.com/Blacklotus89898/Tulip) 🌷 | Human-approved trading agent (paper). Rules and Claude propose, a deterministic risk gate disposes, nothing trades without a thumbs-up, and shadow books score every strategy | Go, SQLite, MCP |
 | [**Warden**](https://github.com/Blacklotus89898/Warden) | Read-only incident investigator. Collects evidence for every alert and draws a live status map of the cluster | Go, Kubernetes API |
 | [**DaVinci**](https://github.com/Blacklotus89898/DaVinci) | Markdown knowledge base with hybrid search, exposed as an MCP server. Runbooks and postmortems the agents read before acting | Go, SQLite FTS5, Ollama |
 | [**Sprout**](https://github.com/Blacklotus89898/Sprout) 🌱 | Language-learning platform for Mandarin, Cantonese and Spanish: a dictionary-backed reader, tone checks and shadowing, saved-word review and an on-device conversation tutor | Go, React, TypeScript |
 
+| [**MTL-Events**](https://github.com/Blacklotus89898/MTL-Events) | Montréal transit, bike availability and events on a map and calendar | Python |
+| [**Burrow**](https://github.com/Blacklotus89898/Burrow) | Multiplayer browser games with a shared lobby | Browser games |
+
 ```mermaid
 flowchart LR
-  HL[Homelab<br/>GitOps] -->|ArgoCD| K3S[(k3s cluster)]
-  PE[Petal<br/>builds] --> K3S
-  TU[Tulip<br/>trades] --> K3S
-  WA[Warden<br/>investigates] --> K3S
-  SP[Sprout<br/>grows] --> K3S
-  DV[DaVinci<br/>remembers] -.->|runbooks| WA
+  HL[Homelab] -->|desired state| AR[Argo CD]
+  subgraph K3S["Home k3s cluster"]
+    AR --> PE[Petal]
+    AR --> TU[Tulip]
+    AR --> WA[Warden]
+    AR --> SP[Sprout]
+    AR --> MT[MTL-Events]
+    AR --> BU[Burrow]
+    AR --> BB[Blackbox exporter]
+  end
+  DV[DaVinci] -.->|runbooks| WA
+  BB -->|HTTPS checks| CF["Cloudflare · home and portfolio"]
 ```
 
-Every repo documents its design as ADRs (`docs/adr/`) and carries an `AGENTS.md`: one guide for
-contributors and coding agents (commands, layout, the rules that must not break, how to ship a feature).
+The [platform overview](https://github.com/Blacklotus89898/Homelab/blob/main/docs/overview.md) covers the cluster.
+I publish [the two public sites](https://github.com/Blacklotus89898/lotus-sites) separately on Cloudflare.
 
 ## 🤖 Robotics and other projects
 
@@ -36,7 +45,7 @@ contributors and coding agents (commands, layout, the rules that must not break,
 - [MyROS2](https://github.com/Blacklotus89898/MyROS2) / [MyROS](https://github.com/Blacklotus89898/MyROS): ROS 2 and ROS Noetic robotics (Python, OpenCV, WebRTC)
 - [Sodalite](https://github.com/Blacklotus89898/Sodalite): collaborative student dashboard (React, TypeScript, WebRTC)
 - [Immovable](https://github.com/Blacklotus89898/Immovable) (Rust, WebAssembly), [GoForSpeed](https://github.com/Blacklotus89898/GoForSpeed) (Go, gRPC)
-- [Portfolio](https://blacklotus89898.github.io/Portfolio/)
+- [Portfolio](https://portfolio.blacklotus89898.ca/)
 
 ## 💻 Tech
 
